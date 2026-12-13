@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2년 영어 프로젝트</title>
+<meta name="theme-color" content="#1f3fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a3d);--ink:light-dark(#141a2e,#eef1fb);--main:#1f3fbf;--hi:light-dark(#1f3fbf,#9db2ff);--soft:light-dark(#e8edff,#1b2a5e);--acc:#ffd23f;--mut:light-dark(#5b6480,#a9b2d1);--pr:light-dark(#b2410f,#ffb38a);--ok:#1a9c5b;--bad:#d93a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.en{font-family:Nunito,"Noto Sans KR",sans-serif}
+.pr{color:var(--pr);font-weight:700}.nopr .pr{display:none}
+button,select{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 18px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.b1{background:var(--main);color:#fff;font-weight:700}.b2{background:var(--soft);color:var(--ink);font-weight:700}.bk{background:var(--acc);color:#141a2e;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--main);color:#fff;padding:22px 0 0}
+header h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05}
+header p{margin:6px 0 16px;opacity:.85}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 14px;font-size:14px}
+.stat b{font:800 22px Nunito;color:var(--acc);margin-right:4px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{background:transparent;color:#fff;border-radius:14px 14px 0 0;font-weight:700;opacity:.75;flex:none;padding:0 14px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.set{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--soft);font-size:14px;color:var(--mut)}
+.set select{background:var(--soft);color:var(--ink);font-size:16px;max-width:100%;padding:0 12px}
+.set label{display:flex;gap:6px;align-items:center}
+.set input[type=range]{width:100px}
+.set input[type=checkbox]{width:20px;height:20px}
+</style>
+<header>
+ <div class="wrap">
+  <h1>2년 영어 프로젝트</h1>
+  <p>왕초보에서 시작해 2년 동안 꾸준히. 지금 들어 있는 것: 600단어 · 문장 패턴 66개 · 상황별 회화 30개.</p>
+  <div class="stats">
+   <div class="stat"><b id="sDays">0</b>일 공부</div>
+   <div class="stat"><b id="sLearn">0</b>/ <span id="sAll">600</span> 단어 익힘</div>
+   <div class="stat"><b id="sDue">0</b>오늘 복습</div>
+  </div>
+  <nav role="tablist">
+   <button role="tab" data-t="today">오늘의 학습</button>
+   <button role="tab" data-t="road">로드맵</button>
+   <button role="tab" data-t="read">읽는 법</button>
+   <button role="tab" data-t="num">숫자</button>
+   <button role="tab" data-t="units">단어장</button>
+   <button role="tab" data-t="pat">문장 패턴</button>
+   <button role="tab" data-t="talk">회화</button>
+   <button role="tab" data-t="build">문장 만들기</button>
+   <button role="tab" data-t="quiz">퀴즈</button>
+   <button role="tab" data-t="wrong">틀린 단어</button>
+  </nav>
+ </div>
+</header>
+<div class="wrap set">
+ <label>목소리 <select id="vSel"></select></label>
+ <label>속도 <input type="range" id="vRate" min="0.5" max="1.1" step="0.1" value="0.8"> <span id="vRateT">0.8</span></label>
+ <label><input type="checkbox" id="showPr" checked> 한글 발음</label>
+ <label>하루 새 단어 <select id="newPer"><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
+</div>
+
+<style>
+main{padding:22px 0 60px}
+.tip{color:var(--mut);font-size:15px;margin:0 0 14px}
+.box{background:var(--soft);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.box p{margin:6px 0}
+.card{background:var(--soft);border-radius:24px;padding:28px 20px;text-align:center;min-height:330px;display:flex;flex-direction:column;justify-content:center;gap:8px;user-select:none;cursor:pointer}
+.card .tag{font-size:13px;color:var(--mut)}
+.card .en{font-size:clamp(40px,9vw,64px);font-weight:800;line-height:1.05;color:var(--hi)}
+.card .cp{font-size:22px}
+.card .ko{font-size:24px;font-weight:700}
+.card .ex{font-size:16px;color:var(--mut)}
+.card .ex .en{font-size:20px;font-weight:700;color:var(--ink);display:block}
+.card .ex .pr{display:block;font-size:16px}
+.hide{visibility:hidden}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.cnt{text-align:center;color:var(--mut);font-size:14px;margin-top:10px}
+.big{font:800 clamp(40px,8vw,60px)/1 Nunito;color:var(--hi)}
+.todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.todo div{background:var(--soft);border-radius:16px;padding:16px;text-align:center}
+.todo small{display:block;color:var(--mut);font-size:14px}
+.ans .no2{background:var(--bad);color:#fff;font-weight:800}
+.ans .ok2{background:var(--ok);color:#fff;font-weight:800}
+</style>
+<main class="wrap">
+<p id="loading" class="tip">단어 불러오는 중…</p>
+
+<section id="today" hidden>
+ <div id="tHome">
+  <div class="box"><p><b>매일 이것만 하면 돼요.</b> 새 단어 몇 개와, 예전에 배운 단어 중 오늘 복습할 차례가 된 단어가 나와요. "알아요"를 누른 단어는 1일 → 3일 → 7일 → 15일 → 30일 → 60일 간격으로 다시 나오고, "몰라요"를 누르면 처음부터 다시 나와요. 이렇게 하면 오래 기억에 남아요.</p></div>
+  <div class="todo"><div><span class="big" id="tNew">0</span><small>새 단어</small></div><div><span class="big" id="tRev">0</span><small>복습할 단어</small></div></div>
+  <div class="row"><button class="bk" id="tGo" style="font-size:20px;min-height:56px;padding:0 34px">오늘 공부 시작</button></div>
+  <p class="cnt" id="tNext"></p>
+  <h2 style="font-size:22px;margin:28px 0 8px">오늘 할 일</h2>
+  <div class="chk" id="tChk"></div>
+ </div>
+ <div id="tRun" hidden>
+  <div class="card" id="tCard" tabindex="0"></div>
+  <div class="row" id="tBtns"></div>
+  <div class="cnt" id="tCnt"></div>
+ </div>
+</section>
+
+<style>
+h2.sec{font-size:26px;margin:30px 0 6px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.abc button{background:var(--soft);color:var(--ink);text-align:left;padding:10px 12px;line-height:1.35;display:grid;gap:2px}
+.abc .L{font:800 30px Nunito;color:var(--hi)}
+.abc small{color:var(--mut);font-size:13px}
+.rule{border-top:1px solid var(--soft);padding:16px 0}
+.rule h3{margin:0 0 4px;font-size:19px}
+.rule p{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--soft);color:var(--ink);padding:6px 14px;text-align:left;line-height:1.3}
+.chips b{font:800 18px Nunito;display:block}
+</style>
+<section id="read" hidden>
+ <div class="box">
+  <p><b>처음이면 여기부터 하세요.</b> 영어는 알파벳 26개로 쓰고, 글자마다 <b>이름</b>과 <b>소리</b>가 따로 있어요. 예를 들어 A의 이름은 "에이"인데, 단어 안에서는 주로 "애" 소리가 나요. apple은 "애플"로 읽어요.</p>
+  <p>철자대로만 읽히지 않는 단어도 많아서, <b>규칙 몇 개 + 많이 듣기</b>로 익혀요. 한글 발음은 비슷하게 적은 것이니, 꼭 소리를 듣고 따라 말해 보세요.</p>
+ </div>
+ <h2 class="sec">1. 알파벳 26자</h2>
+ <p class="tip">누르면 글자 이름 → 예시 단어 순서로 읽어줘요.</p>
+ <div class="abc" id="abc"></div>
+ <h2 class="sec">2. 읽기 규칙</h2>
+ <p class="tip">이 규칙들만 알아도 처음 보는 단어를 대충 읽을 수 있어요. 예시 단어를 눌러서 들어보세요.</p>
+ <div id="rules"></div>
+</section>
+
+<style>
+.ng{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-bottom:8px}
+.ng button{background:var(--soft);color:var(--ink);padding:8px 6px;display:grid;gap:0;line-height:1.25;text-align:center}
+.ng .d{font:800 26px Nunito;color:var(--hi)}
+.ng .w{font:700 15px Nunito}
+.ng .pr{font-size:13px}
+.ntab{width:100%;border-collapse:collapse;margin:8px 0}
+.ntab td{padding:8px 6px;border-bottom:1px solid var(--soft);vertical-align:top}
+.ntab td:first-child{font:800 18px Nunito;white-space:nowrap}
+.ntab button{background:var(--soft);color:var(--ink);padding:0 10px;min-height:36px}
+.warn{border-left:5px solid var(--acc)}
+.np{background:var(--soft);border-radius:24px;padding:22px 18px;text-align:center}
+.np .d{font:800 clamp(44px,10vw,72px)/1.1 Nunito;color:var(--hi)}
+.np input{font:800 30px Nunito;width:min(260px,100%);text-align:center;border-radius:14px;border:2px solid var(--hi);padding:8px;background:var(--bg);color:var(--ink);margin:12px 0}
+</style>
+<section id="num" hidden>
+ <div class="box"><p><b>숫자는 영어 회화의 기본이에요.</b> 가격, 시간, 전화번호, 나이, 날짜를 말할 때 모두 필요해요. 위에서부터 순서대로 하고, 맨 아래 연습으로 귀와 입에 익히세요. 숫자를 누르면 소리가 나요.</p></div>
+ <h2 class="sec">1. 0 ~ 20</h2>
+ <p class="tip">이 21개는 그냥 외워야 해요. 13~19는 끝이 <b>-teen(틴)</b>으로 끝나요.</p>
+ <div class="ng" id="n20"></div>
+ <h2 class="sec">2. 10단위 (20 ~ 90)</h2>
+ <p class="tip">20부터는 10단위 이름 뒤에 1~9를 붙여요. 끝이 <b>-ty(티)</b>로 끝나요.</p>
+ <div class="ng" id="nTens"></div>
+ <div class="box warn"><p><b>규칙: 21 = twenty-one (트웬티 원)</b></p><p>10단위 + 한 자리 수를 그대로 이어 말해요. 35는 thirty-five(써티 파이브), 99는 ninety-nine(나인티 나인)이에요. 한국어 "삼십오"와 순서가 같아서 쉬워요.</p>
+ <p><b>주의: 13과 30을 헷갈리기 쉬워요.</b> thirteen(써<b>틴</b>)은 뒤를 세고 길게, thirty(<b>써</b>티)는 앞을 세게 말해요. 아래 버튼으로 차이를 들어보세요.</p>
+ <div class="chips" id="nPairs"></div></div>
+ <h2 class="sec">3. 큰 수: 백, 천, 그리고 "만"이 없어요</h2>
+ <div class="box warn"><p><b>영어에는 "만"이라는 단위가 없어요.</b> 한국어는 네 자리씩(만, 억) 끊지만, 영어는 <b>세 자리씩</b> 쉼표로 끊어서 thousand(천), million(백만)으로 읽어요.</p>
+ <p>10,000(만)은 "ten thousand(텐 싸우전드)", 즉 "천이 열 개"라고 말해요. 100,000(십만)은 "hundred thousand", 1,000,000(백만)은 "one million"이에요.</p></div>
+ <table class="ntab" id="nBig"></table>
+ <h2 class="sec">4. 순서 (첫째, 둘째…)</h2>
+ <p class="tip">날짜, 층, 순위를 말할 때 써요. 1, 2, 3만 모양이 다르고 나머지는 대부분 끝에 <b>-th(쓰)</b>를 붙여요. 숫자 뒤에 st, nd, rd, th를 붙여서 1st, 2nd, 3rd, 4th 처럼 써요.</p>
+ <div class="ng" id="nOrd"></div>
+ <h2 class="sec">5. 생활 속 숫자 읽기</h2>
+ <table class="ntab" id="nLife"></table>
+ <h2 class="sec">6. 숫자 연습</h2>
+ <div class="cats" id="nMode"><button class="on" data-m="listen">듣고 숫자 쓰기</button><button data-m="speak">보고 영어로 말하기</button></div>
+ <div class="cats"><label>범위 <select id="nRange"><option value="20">0 ~ 20</option><option value="100" selected>0 ~ 100</option><option value="1000">100 ~ 999</option><option value="big">1,000 ~ 99,999 (만 단위)</option><option value="time">시간 (7:30 등)</option></select></label></div>
+ <div class="np" id="nBox"></div>
+</section>
+
+<style>
+.ug{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ug button{background:var(--soft);color:var(--ink);text-align:left;padding:12px 14px;display:grid;gap:4px;line-height:1.3}
+.ug b{font-size:16px}
+.ug small{color:var(--mut);font-size:13px}
+.pb{height:6px;background:var(--bg);border-radius:6px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--acc)}
+.wl{display:grid;gap:6px}
+.wi{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 6px 8px 14px}
+.wi>div{flex:1;line-height:1.4}
+.wi .en{font-weight:800;font-size:19px}
+.wi .k{font-weight:700}
+.wi .x{display:block;font-size:14px;color:var(--mut)}
+.wi .x .en{font-size:15px;font-weight:700;color:var(--ink)}
+.wi button{background:var(--bg);color:var(--ink);padding:0 12px;flex:none}
+.st{font-size:12px;border-radius:8px;padding:1px 6px;background:var(--bg);color:var(--mut);margin-left:4px;font-weight:700}
+</style>
+<section id="units" hidden>
+ <div id="uHome">
+  <p class="tip">주제별 30단원이에요. "오늘의 학습"은 1단원부터 차례로 새 단어를 내주고, 여기서는 아무 단원이나 골라서 미리 보거나 다시 볼 수 있어요.</p>
+  <div class="ug" id="ug"></div>
+ </div>
+ <div id="uOne" hidden>
+  <div class="row" style="justify-content:flex-start;margin:0 0 12px"><button class="b2" id="uBack">◀ 단원 목록</button><button class="b1" id="uCards">카드로 넘겨보기</button><button class="b2" id="uQuiz">이 단원 퀴즈</button></div>
+  <h2 id="uTitle" style="margin:6px 0 12px;font-size:26px"></h2>
+  <div class="wl" id="uList"></div>
+ </div>
+ <div id="uBrowse" hidden>
+  <div class="row" style="justify-content:flex-start;margin:0 0 12px"><button class="b2" id="bBack">◀ 단어 목록</button></div>
+  <div class="card" id="bCard" tabindex="0"></div>
+  <div class="row"><button class="b2" id="bPrev">◀ 이전</button><button class="b2" id="bSay">🔊 단어</button><button class="b2" id="bEx">🔊 예문</button><button class="b2" id="bNext">다음 ▶</button></div>
+  <div class="cnt" id="bCnt"></div>
+ </div>
+</section>
+
+<style>
+.pg{font-size:22px;margin:28px 0 4px;color:var(--mut)}
+.pat{border-bottom:1px solid var(--soft);padding:18px 0}
+.pat h2{margin:0;font-size:26px;color:var(--hi);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pat h2 small{font:700 16px "Noto Sans KR";color:var(--mut)}
+.pat .ex{margin:6px 0 10px}
+.pat ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.pat li{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 6px 8px 14px}
+.pat li div{flex:1;line-height:1.4}
+.pat li .en{font-weight:800;font-size:18px;display:block}
+.pat li .pr{display:block;font-size:15px}
+.pat li span.k{color:var(--mut);font-size:14px}
+.pat li button{background:var(--bg);color:var(--ink);padding:0 12px;flex:none}
+.pat label{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
+.pat label input{width:20px;height:20px}
+</style>
+<section id="pat" hidden>
+ <p class="tip">문장 "틀"을 외우고 단어만 바꿔 끼우면 말이 돼요. 설명을 읽고, 🔊로 듣고, 🐢로 천천히 들으면서 세 번씩 따라 말해 보세요. 하루에 1~2개씩이면 충분해요. <b id="patDone"></b></p>
+ <div id="patList"></div>
+</section>
+
+<style>
+.q{background:var(--soft);border-radius:24px;padding:26px 20px;text-align:center}
+.q .en{font-size:clamp(34px,8vw,52px);font-weight:800;line-height:1.1}
+.q .ko{font-size:26px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.opts button{background:var(--bg);color:var(--ink);font-weight:700;font-size:18px;min-height:64px;padding:8px;line-height:1.25}
+.opts button .pr{display:block;font-size:14px}
+.opts button.ok{background:var(--ok);color:#fff}.opts button.no{background:var(--bad);color:#fff}
+.opts button.ok .pr,.opts button.no .pr{color:#fff}
+.bar{height:8px;background:var(--soft);border-radius:8px;margin:14px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.res{font:800 46px Nunito;color:var(--hi)}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.cats button{background:var(--soft);color:var(--ink);font-weight:700;font-size:15px}
+.cats button.on{background:var(--main);color:#fff}
+.cats select{background:var(--soft);color:var(--ink);font-size:16px;padding:0 12px;max-width:100%}
+</style>
+<section id="quiz" hidden>
+ <div class="cats" id="quizMode">
+  <button class="on" data-m="enko">영어 → 뜻</button>
+  <button data-m="koen">뜻 → 영어</button>
+  <button data-m="listen">듣고 고르기</button>
+ </div>
+ <div class="cats"><label>범위 <select id="qRange"></select></label></div>
+ <div class="bar"><i id="qBar"></i></div>
+ <div class="q" id="qBox"></div>
+ <div class="row"><button class="b1" id="qStart">새 퀴즈 10문제</button></div>
+</section>
+
+<style>
+.chk{display:grid;gap:6px}
+.chk div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px}
+.chk b{font-size:20px;width:26px;text-align:center}
+.chk span{flex:1}
+.chk small{display:block;color:var(--mut);font-size:13px}
+.chk button{background:var(--bg);color:var(--ink);padding:0 12px;min-height:38px}
+.stage{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--soft)}
+.stage .n{font:800 34px/1 Nunito;color:var(--hi)}
+.stage .n small{display:block;font:700 13px "Noto Sans KR";color:var(--mut);margin-top:6px}
+.stage h3{margin:0 0 4px;font-size:20px}
+.stage p{margin:0 0 6px}
+.stage ul{margin:4px 0 0;padding-left:20px}
+.stage.now{background:var(--soft);border-radius:16px;padding:18px 14px;border:0}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;margin-left:6px;background:var(--acc);color:#141a2e}
+.badge.off{background:var(--soft);color:var(--mut)}
+.now .badge.off{background:var(--bg)}
+</style>
+<section id="road" hidden>
+ <div class="box"><p><b>목표: 2년 뒤, 외국인과 일상 대화를 할 수 있는 수준.</b> 단어 3,000개 정도와 기본 문장 틀 150개 정도면 일상 회화의 대부분을 할 수 있어요. 6단계로 나눠서 차근차근 가요.</p><p>하루 공부는 "오늘의 학습" 화면의 <b>오늘 할 일</b> 4가지를 하면 돼요. 30분~1시간이면 충분해요. 매일 하는 게 길게 하는 것보다 훨씬 중요해요.</p></div>
+ <div id="stages"></div>
+</section>
+
+<style>
+.dl{display:grid;gap:8px}
+.dl button{background:var(--soft);color:var(--ink);text-align:left;padding:12px 14px;display:flex;gap:12px;align-items:center;line-height:1.35}
+.dl button b{font:800 20px Nunito;color:var(--hi);width:34px;flex:none}
+.dl button span{flex:1}
+.dl small{display:block;color:var(--mut);font-size:13px}
+.ln{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.ln.B{flex-direction:row-reverse}
+.who{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 16px Nunito;background:var(--main);color:#fff}
+.B .who{background:var(--acc);color:#141a2e}
+.bub{background:var(--soft);border-radius:16px;padding:10px 14px;max-width:80%;cursor:pointer;line-height:1.4;border:3px solid transparent}
+.bub .en{font-weight:800;font-size:19px;display:block}
+.bub .pr{display:block;font-size:15px}
+.bub .k{color:var(--mut);font-size:14px}
+.bub.on{border-color:var(--acc)}
+.bub.mine .en,.bub.mine .pr{filter:blur(7px)}
+.bub.mine.open .en,.bub.mine.open .pr{filter:none}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.say{font-size:18px;text-align:center;padding:12px;border-radius:14px;background:var(--acc);color:#141a2e;font-weight:800;margin:10px 0}
+</style>
+<section id="talk" hidden>
+ <div id="dHome">
+  <p class="tip">상황별 대화 30개예요. 하루에 대화 1개를 골라서 ① 전체 듣기 → ② 따라 말하기 → ③ 역할극 순서로 연습하세요. 한 대화를 2~3일 반복해도 좋아요.</p>
+  <div class="dl" id="dList"></div>
+ </div>
+ <div id="dOne" hidden>
+  <div class="row" style="justify-content:flex-start;margin:0 0 8px"><button class="b2" id="dBack">◀ 대화 목록</button></div>
+  <h2 id="dTitle" style="margin:4px 0 2px;font-size:26px"></h2>
+  <p class="tip" id="dSit" style="margin:0"></p>
+  <div class="modes">
+   <button class="b1" data-m="all">① 전체 듣기</button>
+   <button class="b1" data-m="shadow">② 따라 말하기</button>
+   <button class="b1" data-m="roleB">③ 역할극 (내가 B)</button>
+   <button class="b2" data-m="roleA">역할극 (내가 A)</button>
+   <button class="b2" data-m="stop">■ 멈춤</button>
+  </div>
+  <div class="say" id="dSay" hidden></div>
+  <div id="dLines"></div>
+  <div class="box" style="margin-top:14px"><p><b>핵심 표현</b></p><p id="dTip"></p></div>
+  <label style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" id="dDone" style="width:20px;height:20px"> 이 대화 익혔어요</label>
+ </div>
+</section>
+
+<style>
+.bq{background:var(--soft);border-radius:24px;padding:22px 18px;text-align:center}
+.bq .ko{font-size:24px;font-weight:700;margin-bottom:6px}
+.slot{min-height:64px;border-bottom:3px solid var(--mut);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px 0;margin:10px 0 14px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--bg);color:var(--ink);font:800 19px Nunito;padding:0 14px;border:2px solid var(--hi)}
+.slot .chip{background:var(--main);color:#fff;border-color:var(--main)}
+.bmsg{min-height:52px;margin-top:12px}
+</style>
+<section id="build" hidden>
+ <p class="tip">한국어 뜻을 보고 영어 단어 조각을 순서대로 눌러 문장을 만드세요. 말하기 실력은 "머릿속에서 영어 순서로 문장을 조립하는 힘"에서 나와요. 다 만들면 소리 내서 읽어 보세요.</p>
+ <div class="cats"><label>문제 범위 <select id="bRange"><option value="p">문장 패턴 예문</option><option value="d">회화 대사</option><option value="all">둘 다</option></select></label></div>
+ <div class="bar"><i id="bBar"></i></div>
+ <div class="bq" id="bBox"></div>
+ <div class="row"><button class="b1" id="bStart">새 문제 10개</button></div>
+</section>
+
+<section id="wrong" hidden>
+ <p class="tip">퀴즈에서 틀린 단어가 여기 모여요. 퀴즈에서 맞히면 목록에서 빠져요.</p>
+ <div class="row" style="justify-content:flex-start;margin:0 0 14px"><button class="b1" id="wQuiz">틀린 단어 퀴즈</button><button class="b2" id="wReset">모든 기록 초기화</button></div>
+ <div class="box"><p><b>기록 백업</b> · 공부 기록은 이 폰 안에만 저장돼요. 폰을 바꾸거나 앱을 지우면 사라지니, 한 달에 한 번쯤 백업 파일을 받아 두세요. 백업 파일을 불러오면 그 시점의 진도로 돌아가요.</p>
+ <div class="row" style="justify-content:flex-start"><button class="b1" id="bkSave">백업 파일 받기</button><label class="b2" style="display:inline-flex;align-items:center;border-radius:14px;min-height:44px;padding:0 18px;cursor:pointer">백업 불러오기<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div><p id="bkMsg" class="tip" style="margin:8px 0 0"></p></div>
+ <div class="wl" id="wList"></div>
+</section>
+</main>
+
+<script>
+{
+const ABC=[["A","에이","애","apple","애플"],["B","비","ㅂ","bag","백"],["C","씨","ㅋ (가끔 ㅆ)","cat","캣"],["D","디","ㄷ","dog","독"],["E","이","에","egg","에그"],["F","에프","ㅍ (윗니로 아랫입술 살짝 물고)","fish","피쉬"],["G","지","ㄱ (가끔 ㅈ)","go","고우"],["H","에이치","ㅎ","hat","햇"],["I","아이","이","pig","피그"],["J","제이","ㅈ","jam","잼"],["K","케이","ㅋ","king","킹"],["L","엘","ㄹ (혀끝을 윗니 뒤에 대고)","lemon","레몬"],["M","엠","ㅁ","milk","밀크"],["N","엔","ㄴ","nose","노우즈"],["O","오우","아","hot","핫"],["P","피","ㅍ (입술을 붙였다 터뜨리며)","pen","펜"],["Q","큐","쿠 (보통 qu로 써요)","queen","퀸"],["R","아r","ㄹ (혀를 안쪽으로 말고)","red","레드"],["S","에스","ㅅ / ㅆ","sun","썬"],["T","티","ㅌ","top","탑"],["U","유","어","cup","컵"],["V","브이","ㅂ (윗니로 아랫입술 물고 떨리게)","van","밴"],["W","더블유","우","water","워터"],["X","엑스","크스","box","박스"],["Y","와이","이","yes","예스"],["Z","지(제드)","즈 (벌 소리처럼 떨리게)","zoo","주"]];
+const R=[
+["모음 5개의 짧은 소리","a, e, i, o, u를 '모음'이라고 해요. 단어 가운데 모음이 하나 있으면 대부분 짧게 '애·에·이·아·어'로 읽어요.",[["cat","캣"],["bed","베드"],["sit","씻"],["hot","핫"],["cup","컵"]]],
+["끝에 e가 붙으면 (매직 e)","단어 끝의 e는 소리가 나지 않아요. 대신 앞 모음이 알파벳 이름대로 길게 읽혀요. cap(캡)에 e가 붙으면 cape(케이프)가 돼요.",[["cap","캡"],["cape","케이프"],["kit","킷"],["kite","카이트"],["hop","합"],["hope","호웁"],["cut","컷"],["cute","큐트"]]],
+["두 글자가 한 소리","sh는 '쉬', ch는 '치', ph는 f와 같은 'ㅍ', ck는 'ㅋ', ng는 받침 'ㅇ'이에요. th는 혀끝을 윗니와 아랫니 사이에 살짝 내밀고 내는 소리라 한국어에 없어요. '쓰'나 '드'에 가깝게 들려요.",[["ship","쉽"],["fish","피쉬"],["chair","체어"],["lunch","런치"],["phone","폰"],["back","백"],["sing","씽"],["think","띵크"],["this","디스"]]],
+["모음 두 개가 붙으면","ee·ea는 '이-', oo는 '우-', ai·ay는 '에이', oa는 '오우', ou·ow는 '아우'로 읽는 경우가 많아요.",[["see","씨"],["eat","잇"],["food","푸드"],["rain","레인"],["day","데이"],["boat","보웃"],["house","하우스"],["now","나우"]]],
+["모음 + r","ar은 '아r', or은 '오r', er·ir·ur은 모두 '어r'로 읽어요. r은 혀를 안쪽으로 살짝 마는 소리예요.",[["car","카"],["fork","포크"],["her","허"],["bird","버드"],["turn","턴"]]],
+["소리 안 나는 글자","kn의 k, wr의 w, igh의 gh처럼 쓰기만 하고 읽지 않는 글자가 있어요. 이런 단어는 통째로 외워야 해요.",[["know","노우"],["knife","나이프"],["write","라이트"],["night","나잇"],["light","라잇"]]],
+["한국 사람이 헷갈리는 소리","한글로 쓰면 똑같아 보여도 영어에서는 다른 소리예요. 둘씩 눌러서 차이를 들어보세요. f·v는 윗니로 아랫입술을 물고, r은 혀를 말고, l은 혀끝을 윗니 뒤에 붙여요.",[["fan","팬 (f)"],["pan","팬 (p)"],["very","베리 (v)"],["berry","베리 (b)"],["rice","라이스 (r)"],["lice","라이스 (l)"],["think","띵크 (th)"],["sink","씽크 (s)"]]]
+];
+const INT=[0,1,3,7,15,30,60];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const dnum=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* 저장 */
+const K='eng10';
+let S={days:[],voice:'',rate:.8,showPr:true,newPer:10,c:{},wr:{},nt:{d:0,n:0},pd:{}};
+try{const v=JSON.parse(localStorage.getItem(K));if(v)S=Object.assign(S,v)}catch(e){}
+S.c=S.c||{};S.wr=S.wr||{};S.pd=S.pd||{};S.nt=S.nt||{d:0,n:0};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const mark=()=>{const t=dnum();if(!S.days.includes(t)){S.days.push(t);save()}stats()};
+
+/* 목소리 */
+let voices=[];
+const vs=v=>(/natural|online/i.test(v.name)?10:0)+(/google us english/i.test(v.name)?6:0)+(/aria|jenny|guy|samantha|ava|allison/i.test(v.name)?4:0)+(/en-US/i.test(v.lang)?2:0)+(/en-GB/i.test(v.lang)?1:0);
+const loadVoices=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>vs(b)-vs(a))}catch(e){voices=[]}
+ const sel=$('vSel');
+ if(!voices.length){sel.innerHTML='<option>기본 목소리</option>';return}
+ sel.innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name.replace(/Microsoft |Online |\(Natural\)/g,'').trim())} · ${esc(v.lang)}${vs(v)>=10?' ★자연스러움':''}</option>`).join('');
+ const i=voices.findIndex(v=>v.name===S.voice);sel.value=i>=0?i:0};
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+const utter=(t,r)=>{const u=new SpeechSynthesisUtterance(t);const v=voices[$('vSel').value]||voices[0];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=r;return u};
+const say=(t,slow)=>{try{speechSynthesis.cancel();speechSynthesis.speak(utter(t,slow?Math.max(.45,S.rate-.3):S.rate))}catch(e){}};
+const sayList=a=>{try{speechSynthesis.cancel();a.forEach(t=>speechSynthesis.speak(utter(t,S.rate)))}catch(e){}};
+$('vSel').onchange=()=>{const v=voices[$('vSel').value];if(v){S.voice=v.name;save();say('Hello. Nice to meet you.')}};
+$('vRate').value=S.rate;$('vRateT').textContent=S.rate;
+$('vRate').oninput=()=>{S.rate=+$('vRate').value;$('vRateT').textContent=S.rate;save()};
+const applyPr=()=>{$('showPr').checked=S.showPr;document.body.classList.toggle('nopr',!S.showPr)};
+$('showPr').onchange=()=>{S.showPr=$('showPr').checked;save();applyPr()};
+$('newPer').value=String(S.newPer);
+$('newPer').onchange=()=>{S.newPer=+$('newPer').value;save();todayHome()};
+applyPr();
+
+/* 탭 */
+const TABS=['today','road','read','num','units','pat','talk','build','quiz','wrong'];
+const tabs=[...document.querySelectorAll('nav button')];
+const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==='wrong')renderWrong();if(t==='today'){todayHome();renderChk()}if(t==='units')unitHome();if(t==='road')renderRoad();if(t==='talk')dialogHome();if(t!=='talk')stopTalk()};
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* 읽는 법 */
+$('abc').innerHTML=ABC.map((a,i)=>`<button data-i="${i}"><span class="L">${a[0]} ${a[0].toLowerCase()}</span><span>이름: <b>${esc(a[1])}</b></span><small>소리: ${esc(a[2])}</small><span><b class="en">${esc(a[3])}</b> <span class="pr">${esc(a[4])}</span></span></button>`).join('');
+$('abc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=ABC[b.dataset.i];sayList([a[0],a[3]]);mark()};
+$('rules').innerHTML=R.map((r,i)=>`<div class="rule"><h3>${i+1}) ${esc(r[0])}</h3><p>${esc(r[1])}</p><div class="chips">${r[2].map(x=>`<button data-w="${esc(x[0])}"><b>${esc(x[0])}</b><span class="pr">${esc(x[1])}</span></button>`).join('')}</div></div>`).join('');
+$('rules').onclick=e=>{const b=e.target.closest('button');if(b){say(b.dataset.w);mark()}};
+
+let U=[],ALL=[],BY={},P=[];
+const stats=()=>{const t=dnum();$('sDays').textContent=S.days.length;
+ $('sLearn').textContent=Object.values(S.c).filter(x=>x.b>=1).length;$('sAll').textContent=ALL.length;
+ $('sDue').textContent=Object.keys(S.c).filter(id=>BY[id]&&S.c[id].d<=t).length};
+
+/* 카드 그리기 (공통) */
+const cardHTML=(w,open,tag)=>`<div class="tag">${esc(tag||'')}</div><div class="en">${esc(w.en)}</div><div class="pr cp">[${esc(w.pr)}]</div><div class="ko ${open?'':'hide'}">${esc(w.ko)}</div><div class="ex ${open?'':'hide'}"><span class="en">${esc(w.ex)}</span><span class="pr">${esc(w.exp)}</span>${esc(w.exk)}</div>`;
+
+/* 오늘의 학습 */
+let tq=[],tOpen=false,tDone=0;
+const newLeft=()=>{const t=dnum();if(S.nt.d!==t)S.nt={d:t,n:0};return Math.max(0,S.newPer-S.nt.n)};
+const dueList=()=>{const t=dnum();return Object.keys(S.c).filter(id=>BY[id]&&S.c[id].d<=t)};
+const newList=n=>ALL.filter(w=>!S.c[w.id]).slice(0,n).map(w=>w.id);
+const todayHome=()=>{if(!ALL.length)return;$('tHome').hidden=false;$('tRun').hidden=true;
+ const nl=newList(newLeft()).length,dl=dueList().length;
+ $('tNew').textContent=nl;$('tRev').textContent=dl;
+ $('tGo').disabled=!(nl+dl);$('tGo').textContent=nl+dl?'오늘 공부 시작':'오늘 공부 끝! 내일 또 만나요';
+ const nx=ALL.find(w=>!S.c[w.id]);
+ $('tNext').textContent=nx?`다음 새 단어: ${nx.unit}단원 "${U[nx.unit-1].n}"`:'600단어를 모두 시작했어요! 이제 복습만 하면 돼요.';stats()};
+$('tGo').onclick=()=>{tq=shuf(dueList()).concat(newList(newLeft()));tDone=0;$('tHome').hidden=true;$('tRun').hidden=false;drawT()};
+const drawT=()=>{if(!tq.length){mark();doneTask('w');todayHome();$('tNext').textContent='잘했어요! 오늘 할 공부를 다 했어요. 시간이 남으면 퀴즈나 문장 패턴을 해 보세요.';return}
+ const id=tq[0],w=BY[id],isNew=!S.c[id];tOpen=false;
+ $('tCard').innerHTML=cardHTML(w,false,(isNew?'새 단어 · ':'복습 · ')+w.unit+'단원 '+U[w.unit-1].n);
+ $('tBtns').innerHTML=`<button class="b2" data-a="say">🔊 단어</button><button class="b1" data-a="flip">뜻 보기</button>`;
+ $('tCnt').textContent=`남은 카드 ${tq.length}장 · 끝낸 카드 ${tDone}장`;
+ if(isNew)say(w.en)};
+const flipT=()=>{if(tOpen)return;tOpen=true;const w=BY[tq[0]];
+ $('tCard').querySelectorAll('.hide').forEach(x=>x.classList.remove('hide'));
+ $('tBtns').innerHTML=`<button class="b2" data-a="say">🔊 단어</button><button class="b2" data-a="ex">🔊 예문</button><button class="no2" data-a="no">몰라요</button><button class="ok2" data-a="ok">알아요</button>`;
+ sayList([w.en,w.ex])};
+const answer=ok=>{const id=tq.shift(),t=dnum();
+ if(!S.c[id]){S.nt.n++;S.c[id]={b:0,d:t}}
+ const c=S.c[id];
+ if(ok){c.b=Math.min(c.b+1,INT.length-1);c.d=t+INT[c.b];tDone++}
+ else{c.b=0;c.d=t;tq.splice(Math.min(tq.length,4),0,id)}
+ save();mark();drawT()};
+$('tCard').onclick=flipT;
+$('tCard').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flipT()}};
+$('tBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=BY[tq[0]];const a=b.dataset.a;
+ if(a==='say')say(w.en);if(a==='ex')say(w.ex);if(a==='flip')flipT();if(a==='ok')answer(true);if(a==='no')answer(false)};
+
+/* 단어장 */
+let cu=0,bi=0,bOpen=false;
+const stLabel=id=>{const c=S.c[id];if(!c)return'';if(c.b===0)return'<span class="st">다시</span>';if(c.b>=4)return'<span class="st">✓ 외움</span>';return'<span class="st">배우는 중</span>'};
+const unitHome=()=>{if(!U.length)return;$('uHome').hidden=false;$('uOne').hidden=true;$('uBrowse').hidden=true;
+ $('ug').innerHTML=U.map((u,i)=>{const n=u.w.filter(w=>S.c[w.id]&&S.c[w.id].b>=1).length;return`<button data-u="${i}"><small>${i+1}단원</small><b>${esc(u.n)}</b><div class="pb"><i style="width:${n/u.w.length*100}%"></i></div><small>${n} / ${u.w.length} 익힘</small></button>`}).join('')};
+$('ug').onclick=e=>{const b=e.target.closest('button');if(b)openUnit(+b.dataset.u)};
+const openUnit=i=>{cu=i;const u=U[i];$('uHome').hidden=true;$('uOne').hidden=false;$('uBrowse').hidden=true;
+ $('uTitle').textContent=`${i+1}단원 · ${u.n}`;
+ $('uList').innerHTML=u.w.map((w,j)=>`<div class="wi"><div><span class="en">${esc(w.en)}</span> <span class="pr">${esc(w.pr)}</span> · <span class="k">${esc(w.ko)}</span>${stLabel(w.id)}<span class="x"><span class="en">${esc(w.ex)}</span> <span class="pr">${esc(w.exp)}</span> ${esc(w.exk)}</span></div><button data-j="${j}" aria-label="단어 듣기">🔊</button><button data-j="${j}" data-x="1" aria-label="예문 듣기">💬</button></div>`).join('');
+ scrollTo(0,0)};
+$('uList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=U[cu].w[b.dataset.j];say(b.dataset.x?w.ex:w.en);mark()};
+$('uBack').onclick=unitHome;
+$('uCards').onclick=()=>{bi=0;$('uOne').hidden=true;$('uBrowse').hidden=false;drawB()};
+$('bBack').onclick=()=>openUnit(cu);
+const drawB=()=>{const w=U[cu].w[bi];bOpen=false;$('bCard').innerHTML=cardHTML(w,false,`${cu+1}단원 ${U[cu].n}`);$('bCnt').textContent=`${bi+1} / ${U[cu].w.length} · 카드를 눌러 뜻 보기`};
+const flipB=()=>{bOpen=!bOpen;$('bCard').querySelectorAll('.ko,.ex').forEach(x=>x.classList.toggle('hide',!bOpen));if(bOpen){const w=U[cu].w[bi];sayList([w.en,w.ex])}};
+$('bCard').onclick=flipB;
+$('bCard').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flipB()}};
+const goB=d=>{const n=U[cu].w.length;bi=(bi+d+n)%n;drawB()};
+$('bPrev').onclick=()=>goB(-1);$('bNext').onclick=()=>goB(1);
+$('bSay').onclick=()=>say(U[cu].w[bi].en);$('bEx').onclick=()=>say(U[cu].w[bi].ex);
+document.addEventListener('keydown',e=>{if($('uBrowse').hidden||$('units').hidden||/BUTTON|SELECT|INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight')goB(1);if(e.key==='ArrowLeft')goB(-1)});
+$('uQuiz').onclick=()=>{$('qRange').value='u'+cu;show('quiz');startQuiz()};
+
+/* 문장 패턴 */
+const patDone=()=>{$('patDone').textContent=`(익힌 패턴 ${Object.keys(S.pd).length} / ${P.reduce((s,g)=>s+g.p.length,0)})`};
+const renderPat=()=>{let k=0;
+ $('patList').innerHTML=P.map(g=>`<h2 class="pg">${esc(g.n)}</h2>`+g.p.map(p=>{const i=k++;return`<div class="pat"><h2><span class="en">${esc(p[0])}</span><small>${esc(p[1])}</small></h2><p class="ex">${esc(p[2])}</p><ul>${p[3].map((x,j)=>`<li><div><span class="en">${esc(x[0])}</span><span class="pr">${esc(x[2])}</span><span class="k">${esc(x[1])}</span></div><button data-s="${esc(x[0])}" aria-label="듣기">🔊</button><button data-s="${esc(x[0])}" data-slow="1" aria-label="천천히 듣기">🐢</button></li>`).join('')}</ul><label><input type="checkbox" data-pd="${i}" ${S.pd[i]?'checked':''}> 이 패턴 익혔어요</label></div>`}).join('')).join('');patDone()};
+$('patList').onclick=e=>{const b=e.target.closest('button');if(b){say(b.dataset.s,!!b.dataset.slow);mark();doneTask('p')}};
+$('patList').onchange=e=>{const c=e.target.dataset.pd;if(c===undefined)return;if(e.target.checked)S.pd[c]=1;else delete S.pd[c];save();patDone()};
+
+/* 퀴즈 */
+let mode='enko',qs=[],qi=0,sc=0,locked=false;
+$('quizMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('quizMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.m;startQuiz()});
+const pool=()=>{const r=$('qRange').value;
+ if(r==='learned')return ALL.filter(w=>S.c[w.id]);
+ if(r==='wrong')return Object.keys(S.wr).map(id=>BY[id]).filter(Boolean);
+ if(r==='all')return ALL;
+ return U[+r.slice(1)].w};
+$('qRange').onchange=()=>startQuiz();
+const startQuiz=()=>{const p=pool();
+ if(!p.length){$('qBox').innerHTML=`<p>${$('qRange').value==='wrong'?'틀린 단어가 없어요. 잘하고 있어요!':'아직 배운 단어가 없어요. "오늘의 학습"부터 해 보세요.'}</p>`;$('qBar').style.width='0';return}
+ qs=shuf(p).slice(0,10);qi=0;sc=0;drawQ()};
+const drawQ=()=>{$('qBar').style.width=(qi/qs.length*100)+'%';
+ if(qi>=qs.length){$('qBox').innerHTML=`<div class="res">${sc} / ${qs.length}</div><p>${sc===qs.length?'완벽해요!':sc>=qs.length*.7?'잘했어요! 틀린 건 "틀린 단어"에서 복습하세요.':'괜찮아요. 단어장에서 한 번 더 보고 다시 도전!'}</p>`;mark();return}
+ const w=qs[qi];locked=false;
+ const near=ALL.filter(x=>x.ko!==w.ko&&x.en!==w.en);
+ const opts=shuf([w,...shuf(near).slice(0,3)]);
+ const top=mode==='enko'?`<div class="en">${esc(w.en)}</div><div class="pr">[${esc(w.pr)}]</div>`:mode==='koen'?`<div class="ko">${esc(w.ko)}</div>`:`<button class="bk" id="qPlay" style="font-size:22px;min-height:70px;padding:0 30px">🔊 다시 듣기</button><p style="color:var(--mut)">듣고 맞는 단어를 고르세요</p>`;
+ const lab=o=>mode==='enko'?esc(o.ko):`<span class="en">${esc(o.en)}</span>${mode==='koen'?`<span class="pr">${esc(o.pr)}</span>`:''}`;
+ $('qBox').innerHTML=`<div style="color:var(--mut);font-size:14px">${qi+1}번 문제</div>${top}<div class="opts">${opts.map(o=>`<button data-e="${esc(o.id)}">${lab(o)}</button>`).join('')}</div><div id="qMsg" style="margin-top:12px;min-height:24px"></div>`;
+ if(mode!=='koen')say(w.en);
+ const pb=$('qPlay');if(pb)pb.onclick=()=>say(w.en,true);
+ $('qBox').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;
+  const ok=b.dataset.e===w.id;
+  b.classList.add(ok?'ok':'no');
+  if(!ok){$('qBox').querySelectorAll('.opts button').forEach(x=>{if(x.dataset.e===w.id)x.classList.add('ok')});S.wr[w.id]=1;if(S.c[w.id]){S.c[w.id].b=0;S.c[w.id].d=dnum()}}
+  else{sc++;delete S.wr[w.id]}
+  $('qMsg').innerHTML=`<b class="en">${esc(w.en)}</b> <span class="pr">[${esc(w.pr)}]</span> = ${esc(w.ko)}`;
+  say(w.en);save();stats();
+  setTimeout(()=>{qi++;drawQ()},ok?1300:2600)})};
+$('qStart').onclick=startQuiz;
+
+/* 틀린 단어 */
+const renderWrong=()=>{const ws=Object.keys(S.wr).map(id=>BY[id]).filter(Boolean);
+ $('wList').innerHTML=ws.length?ws.map(w=>`<div class="wi"><div><span class="en">${esc(w.en)}</span> <span class="pr">${esc(w.pr)}</span> · <span class="k">${esc(w.ko)}</span><span class="x"><span class="en">${esc(w.ex)}</span> ${esc(w.exk)}</span></div><button data-e="${esc(w.id)}" aria-label="듣기">🔊</button></div>`).join(''):'<p class="tip">아직 없어요.</p>'};
+$('wList').onclick=e=>{const b=e.target.closest('button');if(b)say(BY[b.dataset.e].en)};
+$('wQuiz').onclick=()=>{$('qRange').value='wrong';show('quiz');startQuiz()};
+let armed=false;
+$('wReset').onclick=()=>{if(!armed){armed=true;$('wReset').textContent='한 번 더 누르면 초기화';setTimeout(()=>{armed=false;$('wReset').textContent='모든 기록 초기화'},3000);return}
+ S.c={};S.wr={};S.days=[];S.pd={};S.nt={d:0,n:0};delete S.known;delete S.wrong;save();stats();renderWrong();renderPat();armed=false;$('wReset').textContent='모든 기록 초기화'};
+
+/* 오늘 할 일 */
+let D=[];
+const TASKS=[['w','단어 학습','오늘의 새 단어·복습 카드 끝내기','today'],['p','문장 패턴 1개','패턴 하나를 골라 듣고 세 번씩 따라 말하기','pat'],['d','회화 1개','대화 하나: 듣기 → 따라 말하기 → 역할극','talk'],['s','문장 만들기 10문제','한 판 끝까지 풀기','build']];
+const dayRec=()=>{const t=dnum();S.dl=S.dl||{};if(!S.dl[t])S.dl[t]={};return S.dl[t]};
+const doneTask=k=>{const r=dayRec();if(!r[k]){r[k]=1;save()}renderChk()};
+const renderChk=()=>{const r=dayRec();if(!r.w&&ALL.length&&!dueList().length&&!newList(newLeft()).length&&S.nt.n>0){r.w=1;save()}
+ const n=TASKS.filter(x=>r[x[0]]).length;
+ $('tChk').innerHTML=TASKS.map(x=>`<div><b>${r[x[0]]?'✅':'⬜'}</b><span>${x[1]}<small>${x[2]}</small></span>${x[3]!=='today'?`<button data-go="${x[3]}">하러 가기</button>`:''}</div>`).join('')+(n===4?'<p class="cnt" style="font-size:16px">🎉 오늘 할 일 끝! 내일도 만나요.</p>':'')};
+$('tChk').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.go)};
+
+/* 로드맵 */
+const STAGES=[
+['1','1~3개월','읽기와 기초 단어','알파벳 소리를 알고, 쉬운 단어를 읽고, 나에 대해 한두 문장으로 말할 수 있어요.',['읽는 법 전부','단어 1~30단원 (600개)','문장 패턴 1단계 15개','회화 1~10번'],1],
+['2','4~6개월','묻고 대답하기','가게·식당·길·병원에서 필요한 질문을 하고 짧게 대답할 수 있어요.',['문장 패턴 2단계 26개','회화 11~30번','문장 만들기 매일','600단어 복습 계속'],1],
+['3','7~10개월','과거와 미래로 말하기','어제 한 일과 주말 계획을 말할 수 있어요.',['문장 패턴 3·4단계','단어 1,200개까지','회화 31~60번 (긴 대화)','짧은 영어 일기'],0],
+['4','11~14개월','이어서 길게 말하기','because, so, but 으로 이어서 3~4문장으로 설명할 수 있어요.',['단어 1,800개까지','연결 표현·구동사(get up, look for 등)','짧은 이야기 듣고 따라 하기','하루 있었던 일 말하기'],0],
+['5','15~19개월','자연스러운 회화','원어민이 자주 쓰는 표현과 빠르게 이어지는 소리를 알아들어요.',['단어 2,400개까지','관용 표현·줄여 말하기','긴 대화 듣기','내 의견 말하기'],0],
+['6','20~24개월','실전 회화','직장·여행·병원 등 실제 상황에서 막힘없이 대화하고 생각을 말할 수 있어요.',['단어 3,000개까지','직장 영어·전화 영어','자기소개·설명하기','실전 롤플레이'],0]];
+const curStage=()=>{const l=Object.values(S.c).filter(x=>x.b>=1).length,d=Object.keys(S.dd||{}).length;return l>=600&&d>=25?3:l>=250?2:1};
+const renderRoad=()=>{const cs=curStage();
+ $('stages').innerHTML=STAGES.map(s=>`<div class="stage ${+s[0]===cs?'now':''}"><div class="n">${s[0]}단계<small>${s[1]}</small></div><div><h3>${esc(s[2])}${+s[0]===cs?'<span class="badge">지금 여기</span>':''}${s[5]?'':'<span class="badge off">내용 추가 예정</span>'}</h3><p>${esc(s[3])}</p><ul>${s[4].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')+'<p class="tip" style="margin-top:16px">3단계부터의 단어·대화는 2단계를 끝낼 즈음 Claude에게 "다음 단계 만들어줘"라고 하면 이 앱에 이어서 넣어 드려요. 지금까지 쌓은 기록은 그대로 남아요.</p>'};
+
+/* 회화 */
+let cd=0,talkTok=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const voiceFor=sp=>{const a=voices[$('vSel').value]||voices[0];if(sp!=='B'||!a)return a;return voices.find(v=>v!==a&&v.lang===a.lang)||voices.find(v=>v!==a)||a};
+const speakP=(t,sp)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);const v=voiceFor(sp);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=S.rate;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,6000+t.length*200)}catch(e){res()}});
+const stopTalk=()=>{talkTok++;try{speechSynthesis.cancel()}catch(e){}$('dSay').hidden=true;document.querySelectorAll('#dLines .bub.on').forEach(b=>b.classList.remove('on'))};
+const dialogHome=()=>{stopTalk();$('dHome').hidden=false;$('dOne').hidden=true;
+ $('dList').innerHTML=D.map((d,i)=>`<button data-i="${i}"><b>${i+1}</b><span>${esc(d.t)}<small>${esc(d.s)}</small></span>${S.dd&&S.dd[i]?'✅':''}</button>`).join('')};
+$('dList').onclick=e=>{const b=e.target.closest('button');if(b)openDialog(+b.dataset.i)};
+const drawLines=mine=>{$('dLines').innerHTML=D[cd].l.map((l,j)=>`<div class="ln ${l[0]}"><div class="who">${l[0]}</div><div class="bub ${l[0]===mine?'mine':''}" data-j="${j}"><span class="en">${esc(l[1])}</span><span class="pr">${esc(l[2])}</span><span class="k">${esc(l[3])}</span></div></div>`).join('')};
+const openDialog=i=>{cd=i;stopTalk();const d=D[i];$('dHome').hidden=true;$('dOne').hidden=false;$('dTitle').textContent=`${i+1}. ${d.t}`;$('dSit').textContent=d.s;$('dTip').textContent=d.tip;$('dDone').checked=!!(S.dd&&S.dd[i]);drawLines('');scrollTo(0,0)};
+const hl=j=>{document.querySelectorAll('#dLines .bub').forEach(b=>b.classList.toggle('on',+b.dataset.j===j));const b=document.querySelector(`#dLines .bub[data-j="${j}"]`);if(b)b.scrollIntoView({block:'nearest'})};
+const runTalk=async m=>{stopTalk();if(m==='stop')return;const tok=++talkTok,alive=()=>tok===talkTok,L=D[cd].l,msg=$('dSay');
+ const mine=m==='roleB'?'B':m==='roleA'?'A':'';drawLines(mine);
+ for(let j=0;j<L.length&&alive();j++){const l=L[j];hl(j);
+  if(m==='all'){msg.hidden=true;await speakP(l[1],l[0]);await sleep(400)}
+  else if(m==='shadow'){msg.hidden=false;msg.textContent='👂 잘 들으세요';await speakP(l[1],l[0]);if(!alive())break;msg.textContent='🗣 지금 똑같이 따라 말하세요';await sleep(1800+l[1].length*100)}
+  else if(l[0]===mine){msg.hidden=false;msg.textContent='🗣 내 차례! 한국어 뜻을 보고 영어로 말해 보세요';await sleep(3000+l[1].length*120);if(!alive())break;const b=document.querySelector(`#dLines .bub[data-j="${j}"]`);if(b)b.classList.add('open');msg.textContent='👂 정답 듣기';await speakP(l[1],l[0]);await sleep(600)}
+  else{msg.hidden=true;await speakP(l[1],l[0]);await sleep(300)}}
+ if(!alive())return;hl(-1);msg.hidden=false;
+ msg.textContent=m==='all'?'다 들었어요! 이제 ② 따라 말하기를 해 보세요.':m==='shadow'?'잘했어요! 이제 ③ 역할극으로 직접 말해 보세요.':'역할극 끝! 막힌 줄은 말풍선을 눌러 다시 들어보세요.';
+ if(m.startsWith('role'))doneTask('d');mark()};
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('button');if(b)runTalk(b.dataset.m)};
+$('dLines').onclick=e=>{const b=e.target.closest('.bub');if(!b)return;const l=D[cd].l[b.dataset.j];stopTalk();b.classList.add('open');speakP(l[1],l[0])};
+$('dBack').onclick=dialogHome;
+$('dDone').onchange=()=>{S.dd=S.dd||{};if($('dDone').checked)S.dd[cd]=1;else delete S.dd[cd];save()};
+
+/* 문장 만들기 */
+let bq=[],bn=0,bsc=0,bAns=[],bPool=[],bTries=0,bLock=false;
+const bSrc=()=>{const r=$('bRange').value;const ps=P.flatMap(g=>g.p.flatMap(p=>p[3]));const ds=D.flatMap(d=>d.l.map(l=>[l[1],l[3],l[2]]));const a=r==='p'?ps:r==='d'?ds:ps.concat(ds);return a.filter(x=>{const n=x[0].split(' ').length;return n>=3&&n<=9})};
+const startBuild=()=>{bq=shuf(bSrc()).slice(0,10);bn=0;bsc=0;drawBuild()};
+const drawBuild=()=>{$('bBar').style.width=(bn/bq.length*100)+'%';
+ if(bn>=bq.length){$('bBox').innerHTML=`<div class="res">${bsc} / ${bq.length}</div><p>한 번에 맞힌 문제 수예요. 헷갈린 문장은 소리 내서 세 번 읽어 보세요.</p>`;doneTask('s');mark();return}
+ const toks=bq[bn][0].split(' ');bAns=[];bTries=0;bLock=false;
+ let sh=shuf(toks.map((t,i)=>({t,i})));if(sh.every((x,k)=>x.i===k))sh.reverse();bPool=sh;renderBuild('')};
+const renderBuild=msg=>{const q=bq[bn];
+ $('bBox').innerHTML=`<div style="color:var(--mut);font-size:14px">${bn+1}번 문제</div><div class="ko">${esc(q[1])}</div><div class="slot">${bAns.length?bAns.map((x,k)=>`<button class="chip" data-a="${k}">${esc(x.t)}</button>`).join(''):'<span style="color:var(--mut)">아래 단어를 순서대로 누르세요</span>'}</div><div class="pool">${bPool.map((x,k)=>`<button class="chip" data-p="${k}">${esc(x.t)}</button>`).join('')}</div><div class="row">${bLock?'<button class="b1" data-c="next">다음 ▶</button>':`<button class="b2" data-c="hint">💡 힌트 듣기</button><button class="b1" data-c="check">확인</button>`}</div><div class="bmsg">${msg}</div>`};
+$('bBox').onclick=e=>{const b=e.target.closest('button');if(!b||!bq.length||bn>=bq.length)return;const q=bq[bn];
+ if(b.dataset.p!==undefined&&!bLock){bAns.push(bPool.splice(+b.dataset.p,1)[0]);renderBuild('')}
+ else if(b.dataset.a!==undefined&&!bLock){bPool.push(bAns.splice(+b.dataset.a,1)[0]);renderBuild('')}
+ else if(b.dataset.c==='hint')say(q[0],true);
+ else if(b.dataset.c==='next'){bn++;drawBuild()}
+ else if(b.dataset.c==='check'){
+  if(bPool.length){renderBuild('<span style="color:var(--bad)">단어를 모두 사용해 주세요.</span>');return}
+  const ok=bAns.map(x=>x.t).join(' ')===q[0];
+  const ans=`<b class="en" style="font-size:20px">${esc(q[0])}</b><br><span class="pr">${esc(q[2])}</span>`;
+  if(ok){if(!bTries)bsc++;bLock=true;renderBuild(`<span style="color:var(--ok);font-weight:800">정답! 소리 내서 따라 읽어 보세요.</span><br>${ans}`);say(q[0])}
+  else{bTries++;if(bTries>=2){bLock=true;renderBuild(`<span style="color:var(--bad);font-weight:800">정답은 이거예요. 따라 읽어 보세요.</span><br>${ans}`);say(q[0])}
+   else renderBuild('<span style="color:var(--bad);font-weight:800">순서가 조금 달라요. 위의 조각을 눌러 빼고 다시 해 보세요.</span>')}}};
+$('bRange').onchange=startBuild;$('bStart').onclick=startBuild;
+
+/* 숫자 */
+const O=[['zero','지로우'],['one','원'],['two','투'],['three','쓰리'],['four','포'],['five','파이브'],['six','식스'],['seven','세븐'],['eight','에잇'],['nine','나인'],['ten','텐'],['eleven','일레븐'],['twelve','트웰브'],['thirteen','써틴'],['fourteen','포틴'],['fifteen','피프틴'],['sixteen','식스틴'],['seventeen','세븐틴'],['eighteen','에이틴'],['nineteen','나인틴']];
+const T=[,,['twenty','트웬티'],['thirty','써티'],['forty','포티'],['fifty','피프티'],['sixty','식스티'],['seventy','세븐티'],['eighty','에이티'],['ninety','나인티']];
+const nw=n=>{if(n<20)return O[n];
+ if(n<100){const t=T[Math.floor(n/10)],o=n%10;return o?[t[0]+'-'+O[o][0],t[1]+' '+O[o][1]]:t}
+ const j=(a,r)=>r?[a[0]+' '+r[0],a[1]+' '+r[1]]:a;
+ if(n<1000){const h=nw(Math.floor(n/100));return j([h[0]+' hundred',h[1]+' 헌드레드'],n%100?nw(n%100):null)}
+ if(n<1e6){const k=nw(Math.floor(n/1000));return j([k[0]+' thousand',k[1]+' 싸우전드'],n%1000?nw(n%1000):null)}
+ const m=nw(Math.floor(n/1e6));return j([m[0]+' million',m[1]+' 밀리언'],n%1e6?nw(n%1e6):null)};
+const fmt=n=>n.toLocaleString('en-US');
+const timeW=(h,m)=>{const H=nw(h);if(!m)return[H[0]+" o'clock",H[1]+' 어클락'];const M=m<10?['oh '+O[m][0],'오우 '+O[m][1]]:nw(m);return[H[0]+' '+M[0],H[1]+' '+M[1]]};
+const nBtn=(d,w)=>`<button data-s="${esc(w[0])}"><span class="d">${esc(d)}</span><span class="w">${esc(w[0])}</span><span class="pr">${esc(w[1])}</span></button>`;
+$('n20').innerHTML=O.map((w,i)=>nBtn(i,w)).join('');
+$('nTens').innerHTML=[20,30,40,50,60,70,80,90,21,35,48,99].map(n=>nBtn(n,nw(n))).join('');
+$('nPairs').innerHTML=[13,30,14,40,15,50,16,60,17,70,18,80,19,90].map(n=>`<button data-w="${nw(n)[0]}"><b>${n}</b><span class="pr">${nw(n)[1]}</span></button>`).join('');
+const BIG=[[100,'백'],[250,'이백오십'],[1000,'천'],[3500,'삼천오백'],[10000,'만 = 천이 열 개'],[50000,'오만 = 천이 오십 개'],[100000,'십만 = 천이 백 개'],[1000000,'백만'],[10000000,'천만 = 백만이 열 개']];
+$('nBig').innerHTML=BIG.map(([n,k])=>{const w=nw(n);return`<tr><td>${fmt(n)}</td><td>${esc(k)}<br><b class="en">${esc(w[0])}</b><br><span class="pr">${esc(w[1])}</span></td><td><button data-s="${esc(w[0])}" aria-label="듣기">🔊</button></td></tr>`}).join('');
+const ORD=[['1st','first','퍼스트'],['2nd','second','세컨드'],['3rd','third','써드'],['4th','fourth','포쓰'],['5th','fifth','피프쓰'],['6th','sixth','식스쓰'],['7th','seventh','세븐쓰'],['8th','eighth','에잇쓰'],['9th','ninth','나인쓰'],['10th','tenth','텐쓰'],['12th','twelfth','트웰프쓰'],['20th','twentieth','트웬티어쓰'],['21st','twenty-first','트웬티 퍼스트'],['30th','thirtieth','써티어쓰']];
+$('nOrd').innerHTML=ORD.map(o=>nBtn(o[0],[o[1],o[2]])).join('');
+const LIFE=[['나이','I am 45.','아이 엠 포티 파이브','"살"은 따로 말하지 않아도 돼요. 붙이려면 45 years old(이어즈 올드).'],
+['시간 7:30','It is seven thirty.','잇 이즈 세븐 써티','시와 분을 숫자 그대로 이어 읽어요.'],
+['시간 7:05','seven oh five','세븐 오우 파이브','분이 한 자리면 0을 oh(오우)로 읽어요.'],
+['시간 9:00',"nine o'clock",'나인 어클락','정각은 o\'clock(어클락).'],
+['오전/오후','9 a.m. / 3 p.m.','나인 에이엠 / 쓰리 피엠','a.m.은 오전, p.m.은 오후. 시간 뒤에 붙여요.'],
+['가격 $15','fifteen dollars','피프틴 달러즈','2달러 이상이면 dollars.'],
+['가격 $12.50','twelve fifty','트웰브 피프티','달러와 센트를 숫자 둘로 나눠 읽으면 편해요.'],
+['가격 5,000원','five thousand won','파이브 싸우전드 원','원(won)은 여러 개여도 s를 붙이지 않아요.'],
+['전화번호 010-1234-5678','oh one oh, one two three four, five six seven eight','오우 원 오우, 원 투 쓰리 포, 파이브 식스 세븐 에잇','한 자리씩 읽고, 0은 oh(오우)라고 해요.'],
+['연도 2026','twenty twenty-six','트웬티 트웬티 식스','네 자리 연도는 두 자리씩 끊어 읽어요.'],
+['연도 1998','nineteen ninety-eight','나인틴 나인티 에잇','19 / 98로 끊어요.'],
+['날짜 12월 14일','December fourteenth','디셈버 포틴쓰','날짜는 순서 숫자(-th)로 읽어요.'],
+['층','the third floor','더 써드 플로어','층도 순서 숫자로 말해요. 3층 = 세 번째 층.'],
+['방 번호 305','three oh five','쓰리 오우 파이브','방·버스 번호는 한 자리씩 읽기도 해요.']];
+$('nLife').innerHTML=LIFE.map(l=>`<tr><td>${esc(l[0])}</td><td><b class="en">${esc(l[1])}</b><br><span class="pr">${esc(l[2])}</span><br><span style="color:var(--mut);font-size:14px">${esc(l[3])}</span></td><td><button data-s="${esc(l[1])}" aria-label="듣기">🔊</button></td></tr>`).join('');
+$('num').addEventListener('click',e=>{const b=e.target.closest('button[data-s],button[data-w]');if(b){say(b.dataset.s||b.dataset.w);mark()}});
+let nMode='listen',nCur=null,nScore=[0,0];
+$('nMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('nMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));nMode=b.dataset.m;nNext()});
+$('nRange').onchange=()=>nNext();
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const nNext=()=>{const r=$('nRange').value;let d,w;
+ if(r==='time'){const h=rnd(1,12),m=[0,5,10,15,20,30,45,rnd(1,59)][rnd(0,7)];d=h+':'+String(m).padStart(2,'0');w=timeW(h,m)}
+ else{const n=r==='20'?rnd(0,20):r==='100'?rnd(0,100):r==='1000'?rnd(100,999):rnd(1,99)*1000+(Math.random()<.5?rnd(0,999):0);d=fmt(n);w=nw(n)}
+ nCur={d,w};
+ const sc=`<p style="color:var(--mut);font-size:14px">맞힘 ${nScore[0]} / ${nScore[1]}</p>`;
+ if(nMode==='listen'){$('nBox').innerHTML=`${sc}<button class="bk" id="nPlay" style="font-size:20px;min-height:60px;padding:0 28px">🔊 다시 듣기</button><br><input id="nIn" inputmode="${r==='time'?'text':'numeric'}" placeholder="${r==='time'?'예: 7:30':'숫자 입력'}" autocomplete="off"><div class="row" style="margin-top:0"><button class="b1" id="nChk">확인</button><button class="b2" id="nSkip">모르겠어요</button></div><div id="nMsg" style="min-height:70px;margin-top:10px"></div>`;
+  say(w[0]);$('nPlay').onclick=()=>say(w[0],true);
+  const chk=giveup=>{const v=$('nIn').value.replace(/[,\s]/g,'');const ok=!giveup&&v===d.replace(/,/g,'');nScore[1]++;if(ok)nScore[0]++;
+   $('nMsg').innerHTML=`<b style="color:var(--${ok?'ok':'bad'})">${ok?'정답!':'정답은'}</b> <span class="d" style="font:800 26px Nunito">${esc(d)}</span><br><b class="en">${esc(w[0])}</b><br><span class="pr">${esc(w[1])}</span><div class="row"><button class="b1" id="nGo">다음 ▶</button></div>`;
+   say(w[0]);$('nGo').onclick=nNext;$('nGo').focus();mark()};
+  $('nChk').onclick=()=>chk(false);$('nSkip').onclick=()=>chk(true);
+  $('nIn').onkeydown=e=>{if(e.key==='Enter')chk(false)};}
+ else{$('nBox').innerHTML=`${sc}<div class="d">${esc(d)}</div><p>영어로 소리 내서 말해 본 다음 정답을 확인하세요.</p><div class="row"><button class="b1" id="nShow">정답 보기</button></div><div id="nMsg" style="min-height:70px;margin-top:10px"></div>`;
+  $('nShow').onclick=()=>{$('nMsg').innerHTML=`<b class="en" style="font-size:22px">${esc(w[0])}</b><br><span class="pr">${esc(w[1])}</span><div class="row"><button class="b2" id="nRe">🔊 다시</button><button class="no2" id="nNo">틀렸어요</button><button class="ok2" id="nOk">맞혔어요</button></div>`;say(w[0]);
+   $('nRe').onclick=()=>say(w[0]);$('nOk').onclick=()=>{nScore[0]++;nScore[1]++;mark();nNext()};$('nNo').onclick=()=>{nScore[1]++;mark();nNext()}}}};
+nNext();
+
+/* 백업 · 앱 설치 */
+$('bkSave').onclick=()=>{try{const t=new Date(),n=`영어기록_${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}.json`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=n;document.body.appendChild(a);a.click();a.remove();$('bkMsg').textContent=n+' 파일을 받았어요. 다운로드 폴더에 있어요.'}catch(e){$('bkMsg').textContent='백업 파일을 만들지 못했어요.'}};
+$('bkLoad').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const v=JSON.parse(t);if(!v||typeof v!=='object'||!v.c)throw 0;S=Object.assign({days:[],c:{},wr:{},pd:{},dd:{},dl:{},nt:{d:0,n:0}},v);save();$('bkMsg').textContent='기록을 불러왔어요. 잠시 후 새로고침돼요.';setTimeout(()=>location.reload(),1200)}).catch(()=>{$('bkMsg').textContent='이 파일은 백업 파일이 아니에요.'})};
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* 불러오기 */
+Promise.all([fetch('words.json').then(r=>r.json()),fetch('patterns.json').then(r=>r.json()),fetch('dialogs.json').then(r=>r.json())]).then(([wd,pt,dg])=>{
+ D=dg;
+ U=wd.map((u,i)=>({n:u.n,w:u.w.map((a,j)=>({id:i+'-'+j,unit:i+1,en:a[0],ko:a[1],pr:a[2],ex:a[3],exk:a[4],exp:a[5]}))}));
+ ALL=U.flatMap(u=>u.w);ALL.forEach(w=>BY[w.id]=w);P=pt;
+ /* 이전 버전 기록 옮기기 */
+ const byEn=en=>ALL.find(w=>w.en===en);
+ if(S.known){Object.keys(S.known).forEach(en=>{const w=byEn(en);if(w&&!S.c[w.id])S.c[w.id]={b:1,d:dnum()+1}});delete S.known}
+ if(S.wrong){Object.keys(S.wrong).forEach(en=>{const w=byEn(en);if(w)S.wr[w.id]=1});delete S.wrong}
+ if(S.days.some(d=>typeof d==='string'))S.days=S.days.map((d,i)=>typeof d==='string'?dnum()-1000+i:d);
+ save();
+ $('qRange').innerHTML=`<option value="learned">배운 단어</option><option value="wrong">틀린 단어</option><option value="all">전체 600단어</option>`+U.map((u,i)=>`<option value="u${i}">${i+1}단원 · ${esc(u.n)}</option>`).join('');
+ $('loading').hidden=true;renderPat();show('today');startBuild();
+ if(!ALL.some(w=>S.c[w.id])){$('qRange').value='u0'}
+ startQuiz();
+}).catch(()=>{$('loading').textContent='단어 파일을 불러오지 못했어요. 새로고침해 보세요.'});
+}
+</script>
+</body>
+</html>
