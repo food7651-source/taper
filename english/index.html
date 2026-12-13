@@ -498,6 +498,7 @@ const pool=()=>{const r=$('qRange').value;
  if(r==='all')return ALL;
  return U[+r.slice(1)].w};
 $('qRange').onchange=()=>startQuiz();
+let qInit=true;
 const startQuiz=()=>{const p=pool();
  if(!p.length){$('qBox').innerHTML=`<p>${$('qRange').value==='wrong'?'틀린 단어가 없어요. 잘하고 있어요!':'아직 배운 단어가 없어요. "오늘의 학습"부터 해 보세요.'}</p>`;$('qBar').style.width='0';return}
  qs=shuf(p).slice(0,10);qi=0;sc=0;drawQ()};
@@ -509,7 +510,7 @@ const drawQ=()=>{$('qBar').style.width=(qi/qs.length*100)+'%';
  const top=mode==='enko'?`<div class="en">${esc(w.en)}</div><div class="pr">[${esc(w.pr)}]</div>`:mode==='koen'?`<div class="ko">${esc(w.ko)}</div>`:`<button class="bk" id="qPlay" style="font-size:22px;min-height:70px;padding:0 30px">🔊 다시 듣기</button><p style="color:var(--mut)">듣고 맞는 단어를 고르세요</p>`;
  const lab=o=>mode==='enko'?esc(o.ko):`<span class="en">${esc(o.en)}</span>${mode==='koen'?`<span class="pr">${esc(o.pr)}</span>`:''}`;
  $('qBox').innerHTML=`<div style="color:var(--mut);font-size:14px">${qi+1}번 문제</div>${top}<div class="opts">${opts.map(o=>`<button data-e="${esc(o.id)}">${lab(o)}</button>`).join('')}</div><div id="qMsg" style="margin-top:12px;min-height:24px"></div>`;
- if(mode!=='koen')say(w.en);
+ if(mode!=='koen'&&!qInit)say(w.en);
  const pb=$('qPlay');if(pb)pb.onclick=()=>say(w.en,true);
  $('qBox').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;
   const ok=b.dataset.e===w.id;
@@ -520,6 +521,7 @@ const drawQ=()=>{$('qBar').style.width=(qi/qs.length*100)+'%';
   say(w.en);save();stats();
   setTimeout(()=>{qi++;drawQ()},ok?1300:2600)})};
 $('qStart').onclick=startQuiz;
+tabs.forEach(b=>b.addEventListener('click',()=>{qInit=false;nInit=false}));
 
 /* 틀린 단어 */
 const renderWrong=()=>{const ws=Object.keys(S.wr).map(id=>BY[id]).filter(Boolean);
@@ -642,13 +644,14 @@ let nMode='listen',nCur=null,nScore=[0,0];
 $('nMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('nMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));nMode=b.dataset.m;nNext()});
 $('nRange').onchange=()=>nNext();
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let nInit=true;
 const nNext=()=>{const r=$('nRange').value;let d,w;
  if(r==='time'){const h=rnd(1,12),m=[0,5,10,15,20,30,45,rnd(1,59)][rnd(0,7)];d=h+':'+String(m).padStart(2,'0');w=timeW(h,m)}
  else{const n=r==='20'?rnd(0,20):r==='100'?rnd(0,100):r==='1000'?rnd(100,999):rnd(1,99)*1000+(Math.random()<.5?rnd(0,999):0);d=fmt(n);w=nw(n)}
  nCur={d,w};
  const sc=`<p style="color:var(--mut);font-size:14px">맞힘 ${nScore[0]} / ${nScore[1]}</p>`;
  if(nMode==='listen'){$('nBox').innerHTML=`${sc}<button class="bk" id="nPlay" style="font-size:20px;min-height:60px;padding:0 28px">🔊 다시 듣기</button><br><input id="nIn" inputmode="${r==='time'?'text':'numeric'}" placeholder="${r==='time'?'예: 7:30':'숫자 입력'}" autocomplete="off"><div class="row" style="margin-top:0"><button class="b1" id="nChk">확인</button><button class="b2" id="nSkip">모르겠어요</button></div><div id="nMsg" style="min-height:70px;margin-top:10px"></div>`;
-  say(w[0]);$('nPlay').onclick=()=>say(w[0],true);
+  if(!nInit)say(w[0]);nInit=false;$('nPlay').onclick=()=>say(w[0],true);
   const chk=giveup=>{const v=$('nIn').value.replace(/[,\s]/g,'');const ok=!giveup&&v===d.replace(/,/g,'');nScore[1]++;if(ok)nScore[0]++;
    $('nMsg').innerHTML=`<b style="color:var(--${ok?'ok':'bad'})">${ok?'정답!':'정답은'}</b> <span class="d" style="font:800 26px Nunito">${esc(d)}</span><br><b class="en">${esc(w[0])}</b><br><span class="pr">${esc(w[1])}</span><div class="row"><button class="b1" id="nGo">다음 ▶</button></div>`;
    say(w[0]);$('nGo').onclick=nNext;$('nGo').focus();mark()};
