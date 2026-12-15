@@ -272,7 +272,7 @@ function pickShape(el,k){
   else if(k==='rot') SH.sl = SH.sl==='/'?'\\':'/';          // 회전 : 테이퍼 방향 반전
   else return;                                              // 인선 아이콘은 기능 없음
   syncShape();
-  if(store.drew) calc(); else drawProfile();
+  if(store.drew||store.rbig) calc(); else drawProfile();
 }
 
 /* ---------- 계산 코어 (앱과 일치 검증됨) ---------- */
@@ -293,6 +293,8 @@ function calc(){
   // 자동으로 채워진(파란) 칸은 다시 구할 값으로 취급
   const rd=id=>$(id).classList.contains('solved')?null:numv(id);
   let x1=rd('x1'),z1=rd('z1'),x2=rd('x2'),z2=rd('z2'),ang=rd('ang');
+  const was=['x1','z1','x2','z2'].filter(i=>$(i).classList.contains('solved'));
+  const keepAuto=()=>was.forEach(i=>$(i).classList.add('solved'));   // 계산 실패 시 자동값 표시 유지
   ['x1','z1','x2','z2','ang'].forEach(i=>$(i).classList.remove('solved'));
   let R1=numv('r1')||0, R2=numv('r2')||0; const has=v=>v!=null;
   const miss=[x1,z1,x2,z2].filter(v=>!has(v)).length;
@@ -303,13 +305,13 @@ function calc(){
   }else if(miss===1&&has(ang)){
     // 기울기 부호: 모양 '/' = 오른쪽(Z큰) 점이 위, '\' = 아래
     const t=(SH.sl==='/'?1:-1)*Math.tan(D2R(Math.abs(ang)));
-    if(!has(x1)||!has(x2)){ if(Math.abs(ang)>=90){$('hint').textContent='각도 90°에서는 X를 못 구해요';return;} }
-    else if(Math.abs(t)<1e-9){$('hint').textContent='각도 0°에서는 Z를 못 구해요';return;}
+    if(!has(x1)||!has(x2)){ if(Math.abs(ang)>=90){$('hint').textContent='각도 90°에서는 X를 못 구해요';keepAuto();return;} }
+    else if(Math.abs(t)<1e-9){$('hint').textContent='각도 0°에서는 Z를 못 구해요';keepAuto();return;}
     if(!has(x1)){ x1=toX(Rr(x2)+t*(z1-z2)); put('x1',x1); }
     else if(!has(x2)){ x2=toX(Rr(x1)-t*(z1-z2)); put('x2',x2); }
     else if(!has(z1)){ z1=z2+(Rr(x1)-Rr(x2))/t; put('z1',z1); }
     else { z2=z1-(Rr(x1)-Rr(x2))/t; put('z2',z2); }
-  }else{ $('hint').textContent= miss===1 ? '각도를 입력하세요' : '입력 부족 · 좌표 4칸 중 1칸만 비우고 각도 입력, 또는 4칸 모두'; return; }
+  }else{ if(miss===1) keepAuto(); $('hint').textContent= miss===1 ? '각도를 입력하세요' : '입력 부족 · 좌표 4칸 중 1칸만 비우고 각도 입력, 또는 4칸 모두'; return; }
 
   const P1=V(Rr(x1),z1),P2=V(Rr(x2),z2);
   const dr=P2.r-P1.r,dz=P2.z-P1.z,I=Math.abs(dr),K=Math.abs(dz);
@@ -318,8 +320,16 @@ function calc(){
   const fillet=(P,o,R,adj)=>{ if(R<=0)return null;
     const uT=unit(sub(o,P)); let uA=adj==='cyl'?V(0,-Math.sign(o.z-P.z||1)):V(-Math.sign(o.r-P.r||1),0);
     const phi=Math.acos(Math.max(-1,Math.min(1,dot(uT,uA)))),d=R/Math.tan(phi/2);
-    return {Tt:add(P,mul(uT,d)),Ta:add(P,mul(uA,d)),C:add(P,mul(unit(add(uT,uA)),R/Math.sin(phi/2))),R};};
+    return {Tt:add(P,mul(uT,d)),Ta:add(P,mul(uA,d)),C:add(P,mul(unit(add(uT,uA)),R/Math.sin(phi/2))),R,d};};
   const f1=fillet(P1,P2,R1,adj1),f2=fillet(P2,P1,R2,adj2);
+  // R이 빗면보다 크면 코드를 내지 않음
+  const need=(f1?f1.d:0)+(f2?f2.d:0), slope=Math.hypot(dr,dz);
+  store.rbig = need>slope+1e-4;
+  if(store.rbig){
+    $('hint').textContent='R이 너무 큽니다 · 빗면 길이 '+fmt(slope,3)+' 인데 R에 '+fmt(need,3)+' 필요 · R값을 확인하세요';
+    $('res2').innerHTML='';$('res3').innerHTML='';$('foot').textContent='';store.drew=false;
+    drawProfile(); return;
+  }
 
   const line=(l,p,e='')=>`${l} : X${fx(p.r)}, Z${fmt(p.z)}${e}`;
   let txt='';
@@ -483,17 +493,18 @@ let undoSnap=null;
 const INP=['x1','z1','r1','x2','z2','r2','ang','noser'];
 function reset(){
   const any=INP.some(i=>$(i).value.trim()!=='' && !(i==='ang'&&$(i).value==='45.0'));
-  undoSnap = any ? {v:Object.fromEntries(INP.map(i=>[i,$(i).value])), drew:store.drew} : null;
+  undoSnap = any ? {v:Object.fromEntries(INP.map(i=>[i,$(i).value])), s:INP.filter(i=>$(i).classList.contains('solved')), drew:store.drew||store.rbig} : null;
   ['x1','z1','r1','x2','z2','r2','ang','ih','kw','noser'].forEach(i=>{$(i).value='';$(i).classList.remove('solved');});
   $('ang').value='45.0';
   $('hint').innerHTML = undoSnap ? '초기화했습니다 <button class="undo" onclick="undoReset()">되돌리기</button>' : '계산 버튼(✓)은 좌표를 계산합니다.';
-  $('res2').innerHTML='';$('res3').innerHTML='';$('foot').textContent='';store.drew=false;
+  $('res2').innerHTML='';$('res3').innerHTML='';$('foot').textContent='';store.drew=false;store.rbig=false;
   $('res2').classList.remove('stale'); $('res3').classList.remove('stale');
   drawPreview();
 }
 function undoReset(){
   if(!undoSnap) return;
   Object.entries(undoSnap.v).forEach(([i,v])=>$(i).value=v);
+  undoSnap.s.forEach(i=>$(i).classList.add('solved'));
   const d=undoSnap.drew; undoSnap=null;
   $('hint').textContent='계산 버튼(✓)은 좌표를 계산합니다.';
   if(d) calc();
