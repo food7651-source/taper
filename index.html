@@ -154,7 +154,7 @@
     <div class="noserow"><div class="lab">noseR</div>
       <input class="f" id="noser" type="text" inputmode="decimal" autocomplete="off">
       <div class="acts">
-        <div class="a pm" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="flipSign()">±</div>
+        <div class="a pm" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="flipSign()">−</div>
         <div class="a ok" onclick="calc()">✓</div>
         <div class="a no" onclick="reset()">✗</div>
         <div class="a eq">+=</div>
@@ -301,6 +301,13 @@ function calc(){
   const put=(id,v)=>{$(id).value=fmtP(v);$(id).classList.add('solved');};
   if(miss===0){
     const dr=Rr(x2)-Rr(x1),dz=z2-z1; ang=(dz===0)?90:R2D(Math.atan(Math.abs(dr)/Math.abs(dz)));
+    // 좌표 4칸이 다 있는데 각도를 새로 넣은 경우 안내
+    const typed=numv('ang'), diff=(angTyped&&has(typed))?Math.abs(Math.abs(typed)-ang):0;
+    if(diff>0.1){
+      $('hint').innerHTML='좌표 4칸이 다 차 있어서 각도 '+fmtP(typed)+' 적용 안 됨<br>· 각도로 계산: 구할 X나 Z 칸을 지우고 ✓<br>· 좌표로 계산: 각도 칸을 지우고 ✓ (각도 '+fmt(ang,3)+')';
+      return;
+    }
+    if(diff>0.001) $('hint').textContent='좌표로 계산함 · 각도 '+fmt(ang,3);
     put('ang',ang);
   }else if(miss===1&&has(ang)){
     // 기울기 부호: 모양 '/' = 오른쪽(Z큰) 점이 위, '\' = 아래
@@ -313,6 +320,7 @@ function calc(){
     else { z2=z1-(Rr(x1)-Rr(x2))/t; put('z2',z2); }
   }else{ if(miss===1) keepAuto(); $('hint').textContent= miss===1 ? '각도를 입력하세요' : '입력 부족 · 좌표 4칸 중 1칸만 비우고 각도 입력, 또는 4칸 모두'; return; }
 
+  angTyped=false;
   const P1=V(Rr(x1),z1),P2=V(Rr(x2),z2);
   const dr=P2.r-P1.r,dz=P2.z-P1.z,I=Math.abs(dr),K=Math.abs(dz);
   $('ih').value=fmtP(I);$('kw').value=fmtP(K); if($('ang').value==='')$('ang').value=fmtP(ang);
@@ -489,15 +497,15 @@ function drawProfile(){
   $('draw').innerHTML=g;
 }
 function drawPreview(){ drawProfile(); }
-let undoSnap=null;
+let undoSnap=null, angTyped=false;   // angTyped: 각도를 새로 넣고 아직 계산 안 함
 const INP=['x1','z1','r1','x2','z2','r2','ang','noser'];
 function reset(){
   const any=INP.some(i=>$(i).value.trim()!=='' && !(i==='ang'&&$(i).value==='45.0'));
-  undoSnap = any ? {v:Object.fromEntries(INP.map(i=>[i,$(i).value])), s:INP.filter(i=>$(i).classList.contains('solved')), drew:store.drew||store.rbig} : null;
+  undoSnap = any ? {v:Object.fromEntries(INP.map(i=>[i,$(i).value])), s:INP.filter(i=>$(i).classList.contains('solved')), drew:store.drew||store.rbig, at:angTyped} : null;
   ['x1','z1','r1','x2','z2','r2','ang','ih','kw','noser'].forEach(i=>{$(i).value='';$(i).classList.remove('solved');});
   $('ang').value='45.0';
   $('hint').innerHTML = undoSnap ? '초기화했습니다 <button class="undo" onclick="undoReset()">되돌리기</button>' : '계산 버튼(✓)은 좌표를 계산합니다.';
-  $('res2').innerHTML='';$('res3').innerHTML='';$('foot').textContent='';store.drew=false;store.rbig=false;
+  $('res2').innerHTML='';$('res3').innerHTML='';$('foot').textContent='';store.drew=false;store.rbig=false;angTyped=false;
   $('res2').classList.remove('stale'); $('res3').classList.remove('stale');
   drawPreview();
 }
@@ -505,16 +513,16 @@ function undoReset(){
   if(!undoSnap) return;
   Object.entries(undoSnap.v).forEach(([i,v])=>$(i).value=v);
   undoSnap.s.forEach(i=>$(i).classList.add('solved'));
-  const d=undoSnap.drew; undoSnap=null;
+  const d=undoSnap.drew; angTyped=undoSnap.at; undoSnap=null;
   $('hint').textContent='계산 버튼(✓)은 좌표를 계산합니다.';
   if(d) calc();
 }
 
 let lastInp=null;
-document.addEventListener('input',e=>{const t=e.target; if(t&&t.classList&&t.classList.contains('f')){ t.classList.remove('solved'); markStale(); }});
+document.addEventListener('input',e=>{const t=e.target; if(t&&t.classList&&t.classList.contains('f')){ t.classList.remove('solved'); if(t.id==='ang') angTyped=true; markStale(); }});
 document.addEventListener('focusin',e=>{const t=e.target; if(t&&t.classList&&t.classList.contains('f')&&!t.readOnly) lastInp=t;});
 function flipSign(){ const el=lastInp; if(!el) return;
-  const v=el.value.trim(); el.value = v.startsWith('-') ? v.slice(1) : '-'+v; el.classList.remove('solved'); markStale(); el.focus(); }
+  const v=el.value.trim(); el.value = v.startsWith('-') ? v.slice(1) : '-'+v; el.classList.remove('solved'); if(el.id==='ang') angTyped=true; markStale(); el.focus(); }
 buildGrid();
 drawPreview();
 </script>
